@@ -1,0 +1,46 @@
+{
+ "site": {
+  "title": "Jalaj Jain",
+  "url": "https://jalajjain.com",
+  "description": "Writing by Jalaj Jain on AI agents, inference and computer vision, built from measured experiments."
+ },
+ "series": [
+  {
+   "slug": "agent-bill",
+   "title": "The Agent Bill",
+   "tag": "2026 · in progress",
+   "summary": "Why AI agent bills keep rising while token prices fall, and seven levers to cut cost per correct answer, measured one at a time on an agent with an answer key."
+  },
+  {
+   "slug": "inference-engines",
+   "title": "Inference Engines from Scratch",
+   "tag": "2026 · 12 parts + book",
+   "summary": "How serving engines work, one mechanism per post, measured on a single L4 GPU, from the generation loop to vLLM and VLM serving.",
+   "url": "https://jalaj-mistiai.github.io/vlm-inference-serving/"
+  },
+  {
+   "slug": "video-tokens",
+   "title": "Video tokens",
+   "tag": "2026 · 7 parts",
+   "summary": "How video language models spend tokens, and how papers such as MARC, FOCUS and foveation try to cut them, with my own benchmark runs.",
+   "url": "https://jalaj-mistiai.github.io/video-token-series/"
+  },
+  {
+   "slug": "seeing-or-thinking",
+   "title": "Seeing or Thinking?",
+   "tag": "Coming",
+   "summary": "A pre-registered study of reasoning in video VLMs: when thinking tokens help, and what they cost."
+  }
+ ],
+ "posts": [
+  {
+   "title": "Your agent pays to re-read its own notes",
+   "series": "agent-bill",
+   "part": 0,
+   "date": "2026-12-25",
+   "summary": "The series opener: cheaper tokens, bigger bills, and the seven levers this series measures.",
+   "url": "/writing/agent-bill/opener/",
+   "draft": false
+  }
+ ]
+}

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your agent pays to re-read its own notes</title>
+<meta name="claude:search" content="A long-form blog post that opens a series on the cost of AI agents: why AI bills keep rising while token prices fall, why cost per correct answer is the right unit, where agent spend really goes, and seven levers to test one at a time. Dark plum reading page with a bar diagram of a growing agent transcript and a schematic accuracy-versus-cost chart. Also: AI FinOps, LLM cost optimisation, prompt caching explainer.">
+<meta name="description" content="Token prices are falling and AI bills are rising. Why the right unit is cost per correct answer, where an agent's money really goes, and seven levers this series measures one at a time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--ink:#fff;--soft:#ddd3e6;--rose:#ff8fa3;--dusk:#8f7aa8;--panel:#24162b;--rule:#3a2843}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--soft);font:17px/1.7 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.08;color:var(--ink);margin:0 0 .45em}
+h1{font-size:clamp(36px,5.4vw,56px)}h2{font-size:clamp(27px,3.4vw,38px);margin-top:1.6em}
+h3{color:var(--ink);font-size:19px;margin:1.6em 0 .3em}
+strong{color:var(--ink)}a{color:var(--rose)}
+.col{max-width:720px;margin:0 auto;padding-inline:max(16px,4vw)}
+.wide{max-width:1080px;margin:0 auto;padding-inline:max(16px,4vw)}
+.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em;color:var(--ink)}
+.note{font-size:14px;color:var(--dusk)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding-block:clamp(36px,6vw,80px) 24px}
+.kick{font-size:15px;color:var(--rose);margin:0 0 14px;font-weight:600}
+.dek{font-size:20px;color:var(--ink);max-width:62ch;margin:0}
+.by{font-size:14px;color:var(--dusk);margin-top:18px}
+.bars{margin-top:30px;background:#120a16;border-radius:14px;padding:18px 18px 14px}
+.bars .row{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:10px;margin:5px 0}
+.bars .lab{font-size:13px;color:var(--dusk);text-align:right}
+.bars .bar{display:flex;height:20px}
+.bars .bar span{display:block;height:100%}
+.fix{background:var(--dusk)}.his{background:#7a3550}.out{background:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--soft);margin-top:12px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;font-size:clamp(22px,3vw,30px);color:var(--ink);line-height:1.25;margin:18px 0 4px}
+</style>
+<nav style="max-width:1080px;margin:0 auto;padding:16px max(16px,4vw) 0;display:flex;gap:20px;flex-wrap:wrap;font-size:15px"><a href="/" style="color:#fff;text-decoration:none;font-weight:600;margin-right:auto">Jalaj Jain</a><a href="/writing/" style="color:#ddd3e6;text-decoration:none">Writing</a><a href="/writing/agent-bill/" style="color:#ddd3e6;text-decoration:none">The Agent Bill</a></nav>
+<header class="wide">
+ <p class="kick">The Agent Bill · series opener</p>
+ <h1>Your agent pays to re-read its own notes</h1>
+ <p class="dek">Token prices are falling fast, and AI bills keep going up. The reason is not the price of a token. It is how many times an agent reads the same tokens before it gives you one correct answer.</p>
+ <p class="by">Jalaj Jain · December 2026 · about 12 minutes</p>
+ <div class="bars" role="img" aria-label="Bar chart of a ten-turn agent conversation. Each turn re-sends the fixed prompt and all earlier history, so the input bar grows each turn while the new output stays a thin sliver.">
+  <div id="rows"></div>
+  <div class="key"><span><i class="fix"></i>System prompt and tool definitions, re-sent every turn</span><span><i class="his"></i>Earlier turns and tool outputs, re-sent</span><span><i class="out"></i>New text the model writes</span></div>
+  <p class="big">Ten turns: about 217,500 tokens read, 5,000 written. The agent reads <strong style="color:var(--rose)">43 tokens</strong> for every one it writes.</p>
+  <p class="note" style="margin:0">Illustrative arithmetic, not a measurement: a 6,000-token fixed prompt, and each turn adds 3,000 tokens of tool output and 500 of model text.</p>
+ </div>
+</header>
+
+<main>
+<section class="col">
+ <h2>The business problem: cheaper tokens, bigger bills</h2>
+ <p>Every chart of AI pricing points down. At a fixed level of capability, the price per token has been dropping several times over each year. Yet finance teams are seeing the opposite. McKinsey's research this year reported that <a href="https://hackernoon.com/the-token-price-fallacy-why-your-agentic-ai-bill-keeps-growing-while-unit-costs-collapse">93% of enterprises running agentic AI are over their AI budgets</a>, and one in five has cut back its use because of cost.</p>
+ <p>Vercel's gateway data shows the gap clearly: <a href="https://www.ibtimes.com/ai-token-prices-fall-agentic-workflow-costs-rise-3810590">spend through its AI Gateway grew roughly thirteenfold between December 2025 and September 2026</a> while the average price per token fell by almost half. Gartner estimates that an agent uses <a href="https://www.computerworld.com/?p=4210786">5 to 30 times the tokens of a chatbot</a> for an equivalent task.</p>
+ <p>The cause is the move from chat to agents. A chatbot answers once. An agent plans, calls a tool, reads the result, calls another tool, checks its work and tries again. The price of each step falls, but the number of steps rises faster.</p>
+
+ <h2>We are measuring the wrong unit</h2>
+ <p>Price per token is what the invoice shows, so it is what teams watch. But a business does not buy tokens. It buys resolved tickets, checked claims and merged pull requests. The unit that matters is:</p>
+ <p class="big" style="margin:18px 0">Cost per correct answer = everything you spent, including failed runs, retries and human review ÷ the answers that were actually right.</p>
+ <p>Two findings from this year show why the difference matters:</p>
+ <ul>
+  <li><strong>The cheaper model is not always cheaper.</strong> A 2026 preprint on the "price reversal" effect found that in <a href="https://www.techtarget.com/it-strategy/opinion/AI-tokens-got-cheaper-but-the-deployment-bill-didnt">about a third of model pairs it tested, the lower-priced model ended up costing more in total</a>, because it took more steps or more attempts.</li>
+  <li><strong>Nobody can predict the bill in advance.</strong> Microsoft Research ran eight frontier models on the same coding tasks and found that <a href="https://www.techrepublic.com/article/news-ai-agent-cloud-costs/">identical tasks varied by up to 30 times in token spend</a>, and the models could not estimate their own usage beforehand.</li>
+ </ul>
+ <p>One more point keeps this honest: tokens are not always the biggest cost. McKinsey's analysis of a banking customer-service agent put <a href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/where-AI-agents-pay-off-a-practical-guide-to-the-economics-of-agentic-workflows">tokens at about a fifth to a quarter of variable running cost, with human oversight making up most of the rest</a>. A cheap agent that sends more cases to a person can cost more overall. So the denominator has to be correct answers, and the numerator has to include the humans.</p>
+
+ <h2>Where the money actually goes</h2>
+ <p>The diagram at the top is the core idea. A model API keeps nothing between calls, so on every turn the agent sends everything again: the system prompt, the tool definitions, every earlier message and every tool output. What the model writes on turn three becomes input it pays for again on turns four, five and six.</p>
+ <p>Real traces show the same pattern. One team that broke down its coding agent's bill found that <a href="https://coralogix.com/?p=79565">roughly 63% of spend was re-reading context, about a quarter was writing to the cache, and only around 11% was the text the model produced</a>. Researchers at the University of Washington who released a trace of thousands of coding-agent sessions describe the workload the same way: <a href="https://tracelab.cs.washington.edu/paper.pdf">long contexts, short outputs, and prefix-cache hit rates that are high but not perfect</a>.</p>
+ <p>That last part matters most. Providers offer prompt caching: when the start of a request matches one they have seen recently, the matching part is billed at a fraction of the normal input price. On a long agent run, caching decides whether the bill is reasonable or painful.</p>
+
+ <h3>Why a cache hit is cheap, seen from inside the engine</h3>
+ <p>I spent the last two months building and measuring inference engines on a single GPU (<a href="https://jalaj-mistiai.github.io/vlm-inference-serving/">Inference Engines from Scratch</a>). Seen from the engine, caching is easy to explain. Before a model can write anything, it runs a <strong>prefill</strong> step that turns every input token into keys and values in GPU memory. That is the expensive part of a long prompt. A prefix cache keeps those keys and values, so a repeated beginning skips prefill entirely.</p>
+ <p>The cache works by walking the prompt from the start and stopping at the <strong>first token that differs</strong>. Everything after that point is computed again from scratch. So one small changing value near the top of a prompt makes everything below it a miss.</p>
+ <p>I measured this on my own vLLM server. Putting a timestamp at the start of an agent's system prompt took time to first token from <strong>122 ms to 709 ms</strong>, because each request now differed at its first line. On a provider's API the same mistake shows up as cost: you pay full price, and often a cache-write charge as well, on every turn.</p>
+</section>
+
+<section class="col">
+ <h2>The testbed: an agent with an answer key</h2>
+ <p>You cannot measure cost per correct answer without knowing which answers are correct. Most agent demos have no answer key, so their cost claims can't be checked.</p>
+ <p>This series uses an agent I'm building that reviews refused travel-insurance claims and decides whether the refusal looks fair. The UK's Financial Ombudsman Service publishes its final decisions on real complaints, so every case has an independent ruling to score against. The agent reads the claim, searches past decisions and the policy wording, and drafts a verdict for a human to approve.</p>
+ <p>Each part changes one thing, runs the same set of cases, and reports two numbers side by side: <strong>accuracy</strong> and <strong>cost per correct verdict</strong>. A lever only counts as a win if accuracy holds.</p>
+</section>
+
+<style>
+.levers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:20px}
+.lv{background:var(--panel);border-radius:14px;padding:20px 22px}
+.lv .n{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--rose);font-weight:600;margin-bottom:6px}
+.lv .n b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--rose);color:var(--bg);font-size:14px}
+.lv h3{margin:0 0 8px;font-size:21px;font-family:"Inter Tight",Inter,sans-serif;font-weight:500}
+.lv p{margin:0 0 8px;font-size:15.5px;line-height:1.6}
+.lv .m{font-size:14px;color:var(--dusk);border-top:1px solid var(--rule);padding-top:8px;margin-top:10px}
+</style>
+<section class="wide">
+ <h2 style="max-width:720px">Seven levers, one at a time</h2>
+ <p style="max-width:720px">Each lever gets its own post with code and measured results. Here is what each one is, why it should help, where it can go wrong, and what I'll report.</p>
+ <div class="levers">
+  <article class="lv"><div class="n"><b>1</b>Part 1</div><h3>Read the bill before cutting it</h3><p>Split every call into fresh input, cache writes, cache reads, output, reasoning tokens and tool output. Most teams have never seen this breakdown for a single task.</p><p><strong>Trap:</strong> optimising output length when most of the money is input.</p><p class="m">Measure: where the money goes for one case, then across all cases.</p></article>
+  <article class="lv"><div class="n"><b>2</b>Part 2</div><h3>Don't break the cache</h3><p>Keep the start of every request identical: fixed prompt, fixed tool list in a fixed order, and nothing that changes at the top. Then compare across providers.</p><p><strong>Trap:</strong> timestamps, request IDs and reordered tools near the top. Earlier work: <a href="https://arxiv.org/abs/2601.06007">Don't Break the Cache</a>.</p><p class="m">Measure: cache hit rate and cost per correct verdict, on Bedrock, Gemini and OpenAI.</p></article>
+  <article class="lv"><div class="n"><b>3</b>Part 3</div><h3>Stop re-sending junk</h3><p>Tool outputs pile up and get re-sent on every later turn. Cap them, summarise them, or replace the growing transcript with a short structured state.</p><p><strong>Trap:</strong> trimming the one detail the verdict needed.</p><p class="m">Measure: tokens per case against accuracy, for full history, trimmed outputs and structured state.</p></article>
+  <article class="lv"><div class="n"><b>4</b>Part 4</div><h3>Small model first</h3><p>Let a small model handle each case and pass it up to a larger one only when it isn't confident. I used this pattern for vision at industrial sites, with a cheap detector in front of an expensive VLM.</p><p><strong>Trap:</strong> the price-reversal effect. A cheap model that fails later in the task costs more. <a href="https://arxiv.org/abs/2601.07206">LLMRouterBench</a> also found many routing methods perform about the same once they are evaluated the same way.</p><p class="m">Measure: share of cases escalated, accuracy, and cost per correct verdict against each model alone.</p></article>
+  <article class="lv"><div class="n"><b>5</b>Part 5</div><h3>Think only when it pays</h3><p>Reasoning tokens are billed output, and they are often the biggest single item. Compare thinking off, low and high, case by case.</p><p><strong>Trap:</strong> extra thinking that raises cost but not accuracy. Spend rising past the point where accuracy stops improving is a common pattern.</p><p class="m">Measure: accuracy and cost per correct verdict at each reasoning level.</p></article>
+  <article class="lv"><div class="n"><b>6</b>Part 6</div><h3>Rent or own</h3><p>Run the same agent on an open model I serve myself with vLLM, and compare it with a managed API at low, steady and peak volume.</p><p><strong>Trap:</strong> comparing GPU hourly price with API price per token, and ignoring idle hours and engineering time.</p><p class="m">Measure: cost per correct verdict against daily case volume, and the volume where self-hosting breaks even.</p></article>
+  <article class="lv"><div class="n"><b>7</b>Part 7</div><h3>Tame the variance</h3><p>Run every case several times. The same case can cost very different amounts on different runs. Add step limits and token budgets and see what they do.</p><p><strong>Trap:</strong> a budget that cuts cost by quietly cutting off the hard cases.</p><p class="m">Measure: spread of cost per case, and accuracy with and without guards.</p></article>
+ </div>
+</section>
+
+<style>
+.chart{background:#120a16;border-radius:14px;padding:14px;margin-top:18px}
+.chart svg{display:block;width:100%;min-width:560px;height:auto}
+</style>
+<section class="col">
+ <h2>The chart this series is building</h2>
+ <p>Every part adds one arrow to a single chart: accuracy going up, cost per correct verdict going left. The goal is to move from the starting point towards the top left without dropping in accuracy, and to show which lever did how much.</p>
+ <figure class="chart scroll" style="margin-inline:0">
+  <svg viewBox="0 0 640 340" font-family="Inter,sans-serif" font-size="13" role="img" aria-label="Schematic accuracy versus cost chart with a baseline point and arrows toward lower cost; no data yet">
+   <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ff8fa3"/></marker></defs>
+   <line x1="70" y1="290" x2="610" y2="290" stroke="#8f7aa8"/><line x1="70" y1="290" x2="70" y2="30" stroke="#8f7aa8"/>
+   <text x="610" y="318" fill="#ddd3e6" text-anchor="end">Cost per correct verdict →</text>
+   <text x="24" y="160" fill="#ddd3e6" transform="rotate(-90 24 160)" text-anchor="middle">Accuracy →</text>
+   <circle cx="520" cy="170" r="9" fill="#fff"/><text x="520" y="200" fill="#fff" text-anchor="middle">Starting point</text>
+   <g stroke="#ff8fa3" stroke-width="2" stroke-dasharray="5 5" fill="none" marker-end="url(#a)">
+    <path d="M510,166L420,160"/><path d="M412,158L340,150"/><path d="M332,148L260,128"/><path d="M252,126L190,112"/>
+   </g>
+   <text x="465" y="148" fill="#ff8fa3" text-anchor="middle">cache</text><text x="376" y="138" fill="#ff8fa3" text-anchor="middle">context</text><text x="296" y="122" fill="#ff8fa3" text-anchor="middle">cascade</text><text x="221" y="100" fill="#ff8fa3" text-anchor="middle">reasoning</text>
+   <rect x="96" y="44" width="170" height="40" rx="8" fill="none" stroke="#8f7aa8" stroke-dasharray="4 4"/><text x="181" y="69" fill="#8f7aa8" text-anchor="middle">where we want to land</text>
+  </svg>
+  <figcaption class="note" style="padding:6px 4px 0">Shape only. There is no data yet; each part replaces one dashed arrow with a measured one.</figcaption>
+ </figure>
+</section>
+
+<style>
+ol.try{padding-left:1.3em}ol.try li{margin:8px 0}
+</style>
+<section class="col">
+ <h2>Five things to check on your own agent this week</h2>
+ <ol class="try">
+  <li><strong>Log five things per run:</strong> input tokens split into cached and uncached, output tokens, the model, the number of retries, and whether the task was actually completed.</li>
+  <li><strong>Work out cost per correct task</strong>, counting failed runs and the time people spend reviewing. Compare that with the cost per token on your invoice.</li>
+  <li><strong>Compare two consecutive requests from one session.</strong> If anything changes near the top (a date, an ID, a shuffled tool list), you are paying full price on every turn.</li>
+  <li><strong>Find your largest tool outputs.</strong> A verbose log returned once gets re-sent on every turn after it.</li>
+  <li><strong>Before moving to a cheaper model,</strong> run both on the same tasks and compare cost per correct answer, not the price per token.</li>
+ </ol>
+ <p>Part 1 breaks down the bill for one real case, item by item. If you run agents in production and want to compare notes, I'd like to hear what your breakdown looks like.</p>
+</section>
+
+<style>
+footer{margin-top:48px;border-top:1px solid var(--rule);padding-block:28px 48px}
+footer li{font-size:14.5px;margin:5px 0}
+</style>
+<footer class="col">
+ <h3 style="margin-top:0">Sources</h3>
+ <ul>
+  <li>McKinsey agentic-spend findings, as reported in <a href="https://hackernoon.com/the-token-price-fallacy-why-your-agentic-ai-bill-keeps-growing-while-unit-costs-collapse">The Token Price Fallacy</a> (HackerNoon)</li>
+  <li>Vercel AI Gateway Production Index, via <a href="https://www.ibtimes.com/ai-token-prices-fall-agentic-workflow-costs-rise-3810590">IBTimes</a></li>
+  <li>Gartner on agent token use, via <a href="https://www.computerworld.com/?p=4210786">Computerworld</a></li>
+  <li>The Price Reversal Phenomenon preprint, via <a href="https://www.techtarget.com/it-strategy/opinion/AI-tokens-got-cheaper-but-the-deployment-bill-didnt">TechTarget</a></li>
+  <li>Microsoft Research token-consumption study, via <a href="https://www.techrepublic.com/article/news-ai-agent-cloud-costs/">TechRepublic</a></li>
+  <li><a href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/where-AI-agents-pay-off-a-practical-guide-to-the-economics-of-agentic-workflows">Where AI agents pay off</a> (McKinsey)</li>
+  <li><a href="https://coralogix.com/?p=79565">Where did all my Claude Code tokens go?</a> (Coralogix)</li>
+  <li><a href="https://tracelab.cs.washington.edu/paper.pdf">Coding-agent trace study</a> (University of Washington)</li>
+  <li><a href="https://arxiv.org/abs/2601.06007">Don't Break the Cache: An Evaluation of Prompt Caching</a> (arXiv 2601.06007)</li>
+  <li><a href="https://arxiv.org/abs/2601.07206">LLMRouterBench</a> (arXiv 2601.07206)</li>
+ </ul>
+ <p class="note">Jalaj Jain builds production AI systems, from VLM pipelines for industrial sites to the open lab series <a href="https://jalaj-mistiai.github.io/vlm-inference-serving/">Inference Engines from Scratch</a>. More at <a href="https://jalajjain.com">jalajjain.com</a>.</p>
+</footer>
+</main>
+
+<script>
+{
+ const FIX=6000,STEP=3500,OUT=500,N=10,max=FIX+STEP*(N-1)+OUT;
+ const pct=v=>(v/max*100).toFixed(2)+'%';
+ document.getElementById('rows').innerHTML=Array.from({length:N},(_,i)=>{
+  const his=STEP*i;
+  return `<div class="row"><span class="lab">Turn ${i+1}</span><div class="bar"><span class="fix" style="width:${pct(FIX)}"></span><span class="his" style="width:${pct(his)}"></span><span class="out" style="width:${pct(OUT)}"></span></div></div>`;
+ }).join('');
+}
+</script>
+</body>
+</html>
