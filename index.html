@@ -28,7 +28,7 @@
   <p class="lead">I build AI systems that run for real customers: agents, LLM and VLM inference, and computer vision on site. I measure what they cost, then write up what I find.</p>
   <p class="links"><a href="/writing/">Read the writing</a><a href="https://www.linkedin.com/in/jalaj-jain-354601/">LinkedIn</a><a href="https://github.com/jalaj-mistiai">GitHub</a></p>
  </div>
- <figure class="art" style="margin:0" aria-label="An agent loop around an LLM: plan, call a tool, observe. Tools such as search, a database and APIs hang off it; a camera feeds observations in; the LLM runs on a GPU underneath.">
+ <figure class="art" style="margin:0" aria-label="An agent loop around an LLM: plan, call a tool, observe. Tools such as search, a database and APIs hang off it; documents, messages, tickets and camera video feed observations in; the LLM runs on a GPU underneath.">
   <svg viewBox="0 0 560 370" font-family="Inter,sans-serif" font-size="14">
    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ff8fa3"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8f7aa8"/></marker></defs>
    <text x="290" y="30" fill="#fff" text-anchor="middle" font-weight="600">Act</text>
@@ -52,12 +52,15 @@
     <rect x="440" y="185" width="88" height="26" rx="6" fill="#24162b" stroke="#8f7aa8"/><text x="484" y="203">Database</text>
     <rect x="440" y="220" width="88" height="26" rx="6" fill="#24162b" stroke="#8f7aa8"/><text x="484" y="238">APIs</text>
    </g>
-   <rect x="30" y="193" width="62" height="40" rx="8" fill="#33203d" stroke="#fff" stroke-width="1.5"/>
-   <rect x="70" y="185" width="14" height="9" rx="2" fill="#33203d" stroke="#fff" stroke-width="1.5"/>
-   <circle cx="61" cy="213" r="12" fill="#1a0f1f" stroke="#ff8fa3" stroke-width="2.5"/><circle cx="61" cy="213" r="4.5" fill="#ff8fa3"/>
-   <text x="61" y="257" fill="#fff" text-anchor="middle" font-weight="600">See</text>
-   <text x="61" y="274" fill="#8f7aa8" text-anchor="middle" font-size="12.5">vision</text>
-   <path d="M96,211H158" stroke="#8f7aa8" stroke-width="2" fill="none" marker-end="url(#ag)"/>
+   <text x="76" y="124" fill="#8f7aa8" text-anchor="middle" font-size="12.5">inputs</text>
+   <g font-size="13" text-anchor="middle" fill="#ddd3e6">
+    <rect x="24" y="134" width="104" height="28" rx="6" fill="#24162b" stroke="#8f7aa8"/><text x="76" y="153">Documents</text>
+    <rect x="24" y="172" width="104" height="28" rx="6" fill="#24162b" stroke="#8f7aa8"/><text x="76" y="191">Email · chat</text>
+    <rect x="24" y="210" width="104" height="28" rx="6" fill="#24162b" stroke="#8f7aa8"/><text x="76" y="229">Tickets · alerts</text>
+    <rect x="24" y="248" width="104" height="28" rx="6" fill="#24162b" stroke="#ff8fa3"/><text x="76" y="267">Camera · video</text>
+   </g>
+   <g stroke="#8f7aa8" stroke-width="1.5" fill="none"><path d="M128,148L146,211M128,186L146,211M128,224L146,211M128,262L146,211"/></g>
+   <path d="M146,211H160" stroke="#8f7aa8" stroke-width="2" fill="none" marker-end="url(#ag)"/>
    <path d="M290,190V282" stroke="#8f7aa8" stroke-width="1.5" stroke-dasharray="4 4"/>
    <rect x="270" y="286" width="40" height="40" rx="6" fill="#33203d" stroke="#fff" stroke-width="1.5"/>
    <rect x="281" y="297" width="18" height="18" rx="3" fill="#ff8fa3"/>
